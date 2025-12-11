@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Maths Quiz — Final</title>
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<style>
+:root{
+  --bg:#f5faff; --accent:#0096c7; --accent-2:#0077b6; --card:#ffffff;
+  --muted:#6b7280; --good:#6ecb63; --bad:#ff6b6b;
+}
+body{margin:0;background:var(--bg);font-family:Inter,Arial,Helvetica,sans-serif;color:#003049}
+.wrap{max-width:920px;margin:28px auto;padding:20px}
+.card{background:var(--card);border-radius:12px;padding:18px;box-shadow:0 6px 20px rgba(0,150,255,0.12)}
+header{display:flex;align-items:center;gap:16px}
+header h1{margin:0;font-size:20px;color:var(--accent-2)}
+.controls{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+select,button{padding:8px 12px;border-radius:8px;border:1px solid rgba(0,0,0,0.06);background:#e7f3ff;color:#023047;cursor:pointer}
+button.primary{background:var(--accent);color:white;border:none;box-shadow:0 6px 12px rgba(0,150,255,0.18)}
+.info{display:flex;gap:12px;align-items:center;margin-left:auto}
+.pill{background:#e6f7ff;padding:8px 12px;border-radius:999px;font-weight:600}
+.area{display:grid;grid-template-columns:1fr 320px;gap:16px;margin-top:18px}
+@media(max-width:900px){.area{grid-template-columns:1fr}}
+.qbox{padding:16px;border-radius:10px;background:#f0f9ff;border:1px solid #dbeeff}
+.question{font-size:18px;margin-bottom:12px;font-weight:600;color:var(--accent-2)}
+.options{display:flex;flex-direction:column;gap:10px}
+.opt{background:#e8f6ff;padding:12px;border-radius:8px;border:1px solid #cbeefc;cursor:pointer;font-weight:600;transition:all .18s}
+.opt:hover{transform:scale(1.02);background:#d6f0ff}
+.opt.disabled{pointer-events:none;opacity:0.7}
+.correct{background:var(--good);color:white !important}
+.wrong{background:var(--bad);color:white !important}
+.small{font-size:13px;color:var(--muted)}
+#timerBar{height:8px;background:#cce6ff;border-radius:999px;overflow:hidden;margin:12px 0}
+#timerProgress{height:100%;width:100%;background:var(--accent);transition:width 1s linear}
+aside.card{padding:12px}
+.history{max-height:280px;overflow:auto;padding:8px;display:flex;flex-direction:column;gap:8px;background:white;border-radius:8px;border:1px solid #eef7ff}
+.actions{display:flex;gap:8px;margin-top:12px}
+.btn-ghost{background:transparent;border:1px solid rgba(0,0,0,0.06)}
+.leaderboard ol{padding-left:18px;margin:6px 0}
+#resultScreen{display:none;margin-top:12px;padding:12px;background:#e0f7ff;border-radius:8px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div style="width:56px;height:56px;border-radius:10px;background:linear-gradient(135deg,#e6faff,#d6f0ff);display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--accent)">MM</div>
+  <div>
+    <h1>Maths Mix — Final</h1>
+    <div class="small">Topics change with difficulty. Score per correct depends on difficulty.</div>
+  </div>
+  <div class="info">
+    <div class="pill">Score: <span id="score">0</span></div>
+    <div class="pill">Q: <span id="qNum">0</span>/15</div>
+    <div class="pill">Time: <span id="timer">20</span>s</div>
+  </div>
+</header>
+
+<div class="card" style="margin-top:16px">
+  <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+    <label class="small">Difficulty</label>
+    <select id="difficulty">
+      <option value="easy">Easy — Number system & basic probability</option>
+      <option value="medium">Medium — Combinations, simple permutations + probability</option>
+      <option value="hard">Hard — All topics: P, C, Probability, Number system</option>
+    </select>
+
+    <div class="controls" style="margin-left:auto">
+      <button id="startBtn" class="primary">Start</button>
+      <button id="pauseBtn" class="btn-ghost">Pause</button>
+      <button id="resumeBtn" class="btn-ghost" disabled>Resume</button>
+      <button id="quitBtn" class="btn-ghost">Quit</button>
+    </div>
+  </div>
+
+  <div class="area">
+    <div>
+      <div class="qbox">
+        <div id="timerBar"><div id="timerProgress"></div></div>
+        <div class="question" id="question">Press Start to begin!</div>
+        <div class="options" id="options"></div>
+        <div class="actions">
+          <div id="feedback" class="small" style="align-self:center"></div>
+        </div>
+        <div style="margin-top:10px" class="small">No negative marking — only + points for correct answers.</div>
+      </div>
+    </div>
+
+    <aside class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <strong>Game Info</strong>
+        <div class="small">Correct points: <span id="ptsInfo">10</span></div>
+      </div>
+
+      <div style="margin-top:12px">
+        <div class="small">History</div>
+        <div class="history" id="history"></div>
+
+        <div class="leaderboard" style="margin-top:12px">
+          <h4 style="margin:6px 0;color:var(--accent-2)">🏆 Leaderboard (Top 5)</h4>
+          <ol id="lbList"></ol>
+          <div class="small">Saved locally</div>
+        </div>
+
+        <div id="resultScreen">
+          <h4>🎉 Game Over!</h4>
+          <div>Final Score: <span id="finalScore">0</span></div>
+          <div>Status: <span id="statusText">-</span></div>
+        </div>
+      </div>
+    </aside>
+  </div>
+</div>
+</div>
+
+<!-- sounds -->
+<audio id="clickSound" src="https://cdn.pixabay.com/download/audio/2021/09/07/audio_4f28798484.mp3?filename=click-21156.mp3"></audio>
+<audio id="correctSound" src="https://cdn.pixabay.com/download/audio/2022/03/15/audio_729fe78602.mp3?filename=correct-2-46134.mp3"></audio>
+<audio id="wrongSound" src="https://cdn.pixabay.com/download/audio/2021/08/04/audio_33cc0be92e.mp3?filename=error-126627.mp3"></audio>
+<audio id="timerBeep" src="https://cdn.pixabay.com/download/audio/2022/03/10/audio_00336216fd.mp3?filename=timer-beep-amp-3-46134.mp3"></audio>
+
+<script>
+const questionEl = document.getElementById('question');
+const optionsEl = document.getElementById('options');
+const scoreEl = document.getElementById('score');
+const qNumEl = document.getElementById('qNum');
+const timerEl = document.getElementById('timer');
+const timerProgress = document.getElementById('timerProgress');
+const historyEl = document.getElementById('history');
+const lbList = document.getElementById('lbList');
+const ptsInfo = document.getElementById('ptsInfo');
+
+const startBtn = document.getElementById('startBtn');
+const pauseBtn = document.getElementById('pauseBtn');
+const resumeBtn = document.getElementById('resumeBtn');
+const quitBtn = document.getElementById('quitBtn');
+const difficultySel = document.getElementById('difficulty');
+
+const clickSound = document.getElementById('clickSound');
+const correctSound = document.getElementById('correctSound');
+const wrongSound = document.getElementById('wrongSound');
+const timerBeep = document.getElementById('timerBeep');
+
+let score=0, questionCount=0, current=null, timer=null, timeLeft=20, paused=false, pointsPerCorrect=10;
+const TOTAL_QUESTIONS=15;
+
+function rand(min,max){ return Math.floor(Math.random()*(max-min+1))+min }
+function fact(n){ let r=1; for(let i=2;i<=n;i++) r*=i; return r }
+function nCr(n,r){ if(r>n) return 0; return Math.round(fact(n)/(fact(r)*fact(n-r))); }
+function nPr(n,r){ if(r>n) return 0; return Math.round(fact(n)/fact(n-r)); }
+function shuffle(a){ return a.sort(()=>Math.random()-0.5) }
+
+// Leaderboard
+function loadLeaderboard(){
+  const lb = JSON.parse(localStorage.getItem('mathQuizLB')||'[]').slice(0,5);
+  lbList.innerHTML = lb.map(e=>`<li>${e.score} pts — ${e.date} — ${e.difficulty}</li>`).join('') || '<li class="small">No scores yet</li>';
+}
+function saveLeaderboardEntry(){
+  const lb = JSON.parse(localStorage.getItem('mathQuizLB')||'[]');
+  lb.push({score: score, date: new Date().toLocaleString(), difficulty: difficultySel.value});
+  lb.sort((a,b)=>b.score - a.score);
+  localStorage.setItem('mathQuizLB', JSON.stringify(lb.slice(0,50)));
+}
+
+// Points per difficulty
+function updatePointsInfo(){
+  const d = difficultySel.value;
+  pointsPerCorrect = d==='easy'?10:d==='medium'?15:20;
+  ptsInfo.textContent = pointsPerCorrect;
+}
+difficultySel.addEventListener('change', updatePointsInfo);
+
+// Generate question
+function generateQuestionForDifficulty(diff){
+  const types_easy=['prob_basic','num_sumdigits','num_mod'];
+  const types_medium=['comb_simple','perm_simple','prob_basic','num_sumdigits'];
+  const types_hard=['perm','comb','prob_basic','prob_cards','num_binary','num_octal'];
+  let pool=diff==='easy'?types_easy:diff==='medium'?types_medium:types_hard;
+  const t=pool[rand(0,pool.length-1)];
+  let q='', options=[], ans='';
+
+  if(t==='prob_basic'){
+    const sub=rand(1,3);
+    if(sub===1){const x=rand(1,6); q=`Roll a die, probability of ${x}?`; ans='1/6'; options=['1/6','1/3','1/2','1/12'];}
+    else if(sub===2){q='Toss a coin, probability of HEADS?'; ans='1/2'; options=['1/2','1/3','1/4','1'];}
+    else {const r=rand(1,5),b=rand(1,4),total=r+b;q=`Bag: ${r} red, ${b} blue. Probability blue?`; ans=`${b}/${total}`; options=[`${b}/${total}`,`${r}/${total}`,`1/${total}`,`${b+1}/${total}`];}
+  }
+  else if(t==='num_sumdigits'){const n=rand(100,999),s=n.toString().split('').reduce((a,b)=>a+Number(b),0); q=`Sum of digits of ${n}?`; ans=String(s); options=shuffle([String(s),String(s+1),String(s-1),String(s+2)]);}
+  else if(t==='num_mod'){const a=rand(20,99),b=rand(2,9); q=`${a} mod ${b}?`; ans=String(a%b); options=shuffle([String(a%b), String((a%b+1)%b), String((a%b+2)%b), String((a%b+3)%b)]);}
+  else if(t==='comb_simple'){const n=rand(5,10),r=rand(1,Math.min(4,n)); q=`C(${n},${r})?`; ans=String(nCr(n,r)); options=shuffle([String(nCr(n,r)), String(nCr(n,Math.max(1,r-1))), String(nCr(n,Math.min(n,r+1))), String(nCr(n-1,r))]);}
+  else if(t==='perm_simple'){const n=rand(4,8),r=rand(2,Math.min(4,n)); q=`P(${n},${r})?`; ans=String(nPr(n,r)); options=shuffle([String(nPr(n,r)), String(nPr(n,Math.max(1,r-1))), String(nPr(n,Math.min(r+1,n))), String(nPr(n-1,r))]);}
+  else if(t==='num_binary'){const n=rand(10,200); q=`Convert ${n} to binary?`; ans=n.toString(2).toUpperCase(); options=shuffle([ans,(n+rand(1,5)).toString(2),(n- rand(1,3)).toString(2),(n+rand(6,12)).toString(2)]);}
+  else {q='If you roll a die, probability of 6?'; ans='1/6'; options=['1/6','1/3','1/2','1/12'];}
+
+  options = shuffle(options.map(String));
+  return {q,options,answer: String(ans)};
+}
+
+// Timer
+function setTimer(seconds){
+  clearInterval(timer); timeLeft=seconds; timerEl.textContent=timeLeft; timerProgress.style.width='100%';
+  timer=setInterval(()=>{
+    if(paused) return;
+    timeLeft--; timerEl.textContent=timeLeft; timerProgress.style.width=(timeLeft*100/seconds)+'%';
+    if(timeLeft<=5) timerBeep.play();
+    if(timeLeft<=0){clearInterval(timer); addHistory(`Q${questionCount}: Time up — Ans ${current.answer}`, false); loadNextQuestion();}
+  },1000);
+}
+
+// Load next question
+function loadNextQuestion(){
+  questionCount++; qNumEl.textContent=questionCount;
+  if(questionCount> TOTAL_QUESTIONS){ endGame(); return; }
+  current=generateQuestionForDifficulty(difficultySel.value);
+  questionEl.textContent=current.q;
+  optionsEl.innerHTML='';
+  current.options.forEach(opt=>{
+    const el=document.createElement('div'); el.className='opt'; el.textContent=opt;
+    el.onclick=()=>handleOptionClick(el,opt); optionsEl.appendChild(el);
+  });
+  const seconds=difficultySel.value==='easy'?25:difficultySel.value==='medium'?20:15;
+  setTimer(seconds); paused=false; pauseBtn.disabled=false; resumeBtn.disabled=true; document.getElementById('feedback').textContent='';
+}
+
+// Handle option click
+function handleOptionClick(el,selected){
+  if(paused) return; clickSound.play();
+  Array.from(optionsEl.children).forEach(c=>c.classList.add('disabled'));
+  clearInterval(timer);
+  if(String(selected).trim()===String(current.answer).trim()){ el.classList.add('correct'); correctSound.play(); score+=pointsPerCorrect; scoreEl.textContent=score; addHistory(`Q${questionCount}: Correct (+${pointsPerCorrect}) — ${current.q}`, true);}
+  else{ el.classList.add('wrong'); wrongSound.play(); addHistory(`Q${questionCount}: Wrong — Ans ${current.answer}`, false);}
+  setTimeout(loadNextQuestion,900);
+}
+
+// History
+function addHistory(text,ok){ const d=document.createElement('div'); d.className='small'; d.textContent=text; d.style.color=ok?'#0b9f57':'#d64545'; historyEl.prepend(d); }
+
+// Pause / Resume / Quit
+pauseBtn.addEventListener('click',()=>{ paused=true; pauseBtn.disabled=true; resumeBtn.disabled=false; Array.from(optionsEl.children).forEach(c=>c.classList.add('disabled')); });
+resumeBtn.addEventListener('click',()=>{ paused=false; pauseBtn.disabled=false; resumeBtn.disabled=true; Array.from(optionsEl.children).forEach(c=>c.classList.remove('disabled')); });
+quitBtn.addEventListener('click',()=>{ if(confirm('Quit?')) endGame(); });
+
+// Start
+startBtn.addEventListener('click',()=>{ clickSound.play(); document.getElementById('resultScreen').style.display='none'; score=0; questionCount=0; scoreEl.textContent=score; qNumEl.textContent=0; historyEl.innerHTML=''; updatePointsInfo(); loadNextQuestion(); loadLeaderboard(); });
+
+// End game
+function endGame(){
+  clearInterval(timer); paused=true;
+  const resultScreen=document.getElementById('resultScreen');
+  const finalScoreEl=document.getElementById('finalScore');
+  const statusTextEl=document.getElementById('statusText');
+  finalScoreEl.textContent=score;
+  const maxPossible=TOTAL_QUESTIONS*pointsPerCorrect; const ratio=score/maxPossible;
+  statusTextEl.textContent=ratio<0.4?'Poor':ratio<0.75?'Average':'Good';
+  resultScreen.style.display='block';
+  saveLeaderboardEntry();
+  loadLeaderboard();
+}
+</script>
+</body>
+</html>
